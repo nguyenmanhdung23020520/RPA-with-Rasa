@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, status
 
+from gateway.dispatcher import dispatch_job
 from gateway.job_store import JobStore
 from gateway.models import CallbackAck, CallbackPayload, JobAccepted, JobCreate, JobRecord, JobStatus
 
@@ -96,6 +97,8 @@ async def create_job(
             "message": "Job accepted by gateway",
         }
     )
+    
+    background_tasks.add_task(dispatch_job, job_id, store.db_path)
 
     return JobAccepted(
         job_id=job_id,

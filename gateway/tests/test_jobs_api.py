@@ -1,3 +1,4 @@
+import os
 import sqlite3
 
 import pytest
@@ -14,6 +15,12 @@ from gateway.main import app, get_store
 
 client = TestClient(app)
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def disable_dispatch_for_tests(monkeypatch) -> None:
+    monkeypatch.setenv("GATEWAY_DISABLE_DISPATCH", "1")
 
 def test_root_returns_service_info() -> None:
     response = client.get("/")
@@ -292,3 +299,32 @@ def test_execution_callback_updates_job_to_terminal_status(tmp_path) -> None:
         assert store.count_events_for_job(job_id) == 2
     finally:
         app.dependency_overrides.clear()
+
+from gateway.dispatcher import build_robot_command
+
+
+def test_build_refund_robot_command() -> None:
+    command = build_robot_command(
+        {
+            "job_id": "JOB-001",
+            "job_type": "refund_request",
+            "payload": {
+                "order_id": "ORD-001",
+                "reason": "damaged item",
+            },
+        },
+        "rpa/refund_robot.robot",
+    )
+
+    assert command == [
+        "robot",
+        "--variable",
+        "JOB_ID:JOB-001",
+        "--variable",
+        "CALLBACK_URL:http://localhost:8000/api/v1/callbacks/executions",
+        "--variable",
+        "ORDER_ID:ORD-001",
+        "--variable",
+        "REASON:damaged item",
+        "rpa/refund_robot.robot",
+    ]
