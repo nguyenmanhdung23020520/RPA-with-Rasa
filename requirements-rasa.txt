@@ -1,0 +1,23 @@
+# requirements-rasa.txt
+# Environment for Person 1: Rasa / AI Agent / NLU
+# Required Python version for Rasa 3.6: 3.8.x, 3.9.x, or 3.10.x
+# This project was installed with Python 3.9 in .venv-rasa.
+#
+# Setup with local Python 3.9:
+#   python3.9 -m venv .venv-rasa
+#   .venv-rasa\Scripts\activate        # Windows
+#   source .venv-rasa/bin/activate      # Linux/Mac
+#   python -m pip install --upgrade pip
+#   pip install -r requirements-rasa.txt
+#
+# Setup on this WSL machine with Miniconda:
+#   conda create -y -p ./.venv-rasa python=3.9 pip
+#   conda run -p ./.venv-rasa python -m pip install -r requirements-rasa.txt
+#   conda run -p ./.venv-rasa rasa --version
+
+rasa==3.6.20
+rasa-sdk==3.6.2
+pandas==2.0.3
+PyYAML==6.0.1
+httpx==0.24.1
+python-dotenv==1.0.1

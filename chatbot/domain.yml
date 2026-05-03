@@ -1,0 +1,65 @@
+version: "3.1"
+
+intents:
+  - refund_request
+  - ticket_creation
+  - kpi_report_request
+
+entities:
+  - order_id
+  - reason
+  - category
+  - priority
+  - date_range
+
+slots:
+  order_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: order_id
+  reason:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: reason
+  category:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: category
+  priority:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: priority
+  date_range:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: date_range
+
+responses:
+  utter_ask_order_id:
+    - text: "Vui lòng cung cấp mã đơn hàng."
+  utter_ask_reason:
+    - text: "Vui lòng cho biết lý do hoàn tiền."
+  utter_job_created:
+    - text: "Yêu cầu automation đã được tạo thành công."
+  utter_job_failed:
+    - text: "Không thể tạo yêu cầu automation ở bước demo này."
+  utter_default:
+    - text: "Xin lỗi, tôi chưa hiểu yêu cầu. Vui lòng thử lại với một yêu cầu refund, ticket IT, hoặc báo cáo KPI."
+
+actions:
+  - action_create_automation_job
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true
+

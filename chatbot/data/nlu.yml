@@ -1,0 +1,48 @@
+version: "3.1"
+
+nlu:
+  - intent: refund_request
+    examples: |
+      - Tôi muốn hoàn tiền đơn hàng [ORD-001](order_id)
+      - Tôi cần refund đơn [ORD-002](order_id)
+      - Đơn hàng [ORD-003](order_id) bị lỗi, tôi muốn hoàn tiền
+      - Vui lòng xử lý hoàn tiền cho đơn [ORD-004](order_id)
+      - Tôi muốn yêu cầu refund cho đơn hàng [ORD-005](order_id)
+      - Đơn [ORD-006](order_id) giao sai sản phẩm nên tôi cần hoàn tiền
+      - Hàng trong đơn [ORD-007](order_id) bị hỏng, hãy tạo yêu cầu refund
+      - Tôi cần hệ thống RPA xử lý hoàn tiền đơn [ORD-008](order_id)
+      - Nhờ chatbot tạo job hoàn tiền cho đơn hàng [ORD-009](order_id)
+      - Tôi muốn trả hàng và nhận lại tiền cho đơn [ORD-010](order_id)
+      - Đơn hàng [ORD-011](order_id) giao trễ quá lâu, tôi muốn refund
+      - Tạo yêu cầu hoàn tiền tự động cho đơn [ORD-012](order_id)
+
+  - intent: ticket_creation
+    examples: |
+      - Máy tính của tôi không kết nối được mạng
+      - Tôi cần tạo ticket hỗ trợ IT
+      - Hệ thống bị lỗi, cần hỗ trợ gấp
+      - Tôi không đăng nhập được tài khoản công ty
+      - Phần mềm nội bộ bị treo, cần đội IT kiểm tra
+      - Vui lòng tạo ticket cho lỗi mạng văn phòng
+      - Tôi cần báo sự cố máy in không hoạt động
+      - Tạo phiếu hỗ trợ vì ứng dụng ERP không mở được
+      - Laptop của tôi chạy rất chậm, cần hỗ trợ kỹ thuật
+      - Tôi muốn gửi yêu cầu IT xử lý lỗi email
+      - Hệ thống automation gateway không phản hồi, hãy tạo ticket
+      - Nhờ chatbot tạo ticket khẩn cấp cho lỗi đăng nhập
+
+  - intent: kpi_report_request
+    examples: |
+      - Cho tôi xem báo cáo KPI tuần này
+      - Tạo báo cáo hiệu suất tháng này
+      - Tôi muốn xem tỷ lệ xử lý thành công
+      - Cho tôi xem KPI của các workflow hôm nay
+      - Tạo báo cáo số lượng job RPA đã chạy trong tuần
+      - Tôi cần dashboard KPI cho quy trình tự động hóa
+      - Hiển thị báo cáo hiệu suất xử lý yêu cầu refund
+      - Cho tôi xem tỷ lệ ticket xử lý thành công
+      - Tạo báo cáo KPI vận hành cho tháng này
+      - Tôi muốn biết số job automation bị lỗi
+      - Xem thống kê workflow logs trong hệ thống
+      - Cho tôi báo cáo kết quả xử lý tự động quý này
+

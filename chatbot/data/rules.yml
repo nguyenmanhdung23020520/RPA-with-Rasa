@@ -1,0 +1,18 @@
+version: "3.1"
+
+rules:
+  - rule: Create automation job for refund request
+    steps:
+      - intent: refund_request
+      - action: action_create_automation_job
+
+  - rule: Create automation job for ticket creation
+    steps:
+      - intent: ticket_creation
+      - action: action_create_automation_job
+
+  - rule: Create automation job for KPI report request
+    steps:
+      - intent: kpi_report_request
+      - action: action_create_automation_job
+

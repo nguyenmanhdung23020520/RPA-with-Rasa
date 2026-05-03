@@ -1,0 +1,37 @@
+# requirements-app.txt
+# Environment for Person 2 & Person 3:
+# FastAPI Automation Gateway + Robot Framework + Streamlit Dashboard
+# Recommended Python version: 3.9.x
+#
+# Setup:
+#   python -m venv .venv-app
+#   .venv-app\Scripts\activate         # Windows
+#   source .venv-app/bin/activate       # Linux/Mac
+#   python -m pip install --upgrade pip
+#   pip install -r requirements-app.txt
+
+# API / Automation Gateway
+fastapi==0.103.2
+uvicorn[standard]==0.23.2
+pydantic==1.10.13
+aiosqlite==0.19.0
+httpx==0.24.1
+python-dotenv==1.0.1
+
+# RPA / Robot Framework
+robotframework==6.1.1
+robotframework-requests==0.9.7
+robotframework-databaselibrary==1.4.4
+
+# Data processing
+pandas==2.0.3
+numpy==1.24.4
+PyYAML==6.0.1
+requests==2.31.0
+
+# Dashboard
+streamlit==1.31.1
+plotly==5.18.0
+
+# Testing / Development
+pytest==7.4.4

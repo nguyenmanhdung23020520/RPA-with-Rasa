@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+.venv-rasa/
+.venv-rasa-python313-backup-*/
+.venv-app/
+venv/
+env/
+
+# Rasa generated files
+chatbot/models/
+chatbot/results/
+chatbot/.rasa/
+*.tar.gz
+
+# Logs
+*.log
+logs/
+
+# SQLite and temporary database files
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+
+# Environment files
+.env
+.env.*

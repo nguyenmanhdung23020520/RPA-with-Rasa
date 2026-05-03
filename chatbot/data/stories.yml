@@ -1,0 +1,18 @@
+version: "3.1"
+
+stories:
+  - story: Happy path - refund request
+    steps:
+      - intent: refund_request
+      - action: action_create_automation_job
+
+  - story: Happy path - ticket creation
+    steps:
+      - intent: ticket_creation
+      - action: action_create_automation_job
+
+  - story: Happy path - KPI report request
+    steps:
+      - intent: kpi_report_request
+      - action: action_create_automation_job
+
