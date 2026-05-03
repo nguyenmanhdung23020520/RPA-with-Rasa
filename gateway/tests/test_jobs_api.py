@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from gateway.database import init_db
 from gateway.job_store import JobStore
 from gateway.main import app, get_store
+from gateway.dispatcher import build_robot_command
 
 client = TestClient(app)
 

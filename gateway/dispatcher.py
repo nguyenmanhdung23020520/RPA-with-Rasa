@@ -138,6 +138,18 @@ def build_robot_command(job: dict, robot_path: str) -> list[str]:
                 f"REASON:{payload.get('reason', '')}",
             ]
         )
+        
+    if job["job_type"] == "ticket_creation":
+        command.extend(
+            [
+                "--variable",
+                f"CATEGORY:{payload.get('category', '')}",
+                "--variable",
+                f"PRIORITY:{payload.get('priority', '')}",
+                "--variable",
+                f"DESCRIPTION:{payload.get('description', '')}",
+            ]
+        )
 
     command.append(robot_path)
     return command
@@ -170,3 +182,32 @@ def mark_failed(
             "message": message,
         }
     )
+
+def test_build_ticket_robot_command() -> None:
+    command = build_robot_command(
+        {
+            "job_id": "JOB-TICKET-001",
+            "job_type": "ticket_creation",
+            "payload": {
+                "category": "network",
+                "priority": "high",
+                "description": "cannot connect to wifi",
+            },
+        },
+        "rpa/ticket_robot.robot",
+    )
+
+    assert command == [
+        "robot",
+        "--variable",
+        "JOB_ID:JOB-TICKET-001",
+        "--variable",
+        "CALLBACK_URL:http://localhost:8000/api/v1/callbacks/executions",
+        "--variable",
+        "CATEGORY:network",
+        "--variable",
+        "PRIORITY:high",
+        "--variable",
+        "DESCRIPTION:cannot connect to wifi",
+        "rpa/ticket_robot.robot",
+    ]
