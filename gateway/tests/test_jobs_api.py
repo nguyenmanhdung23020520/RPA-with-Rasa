@@ -1,5 +1,11 @@
 import sqlite3
 
+import pytest
+from pydantic import ValidationError
+
+from gateway.models import CallbackPayload, JobCreate
+
+
 from fastapi.testclient import TestClient
 
 from gateway.database import init_db
@@ -90,3 +96,49 @@ def test_job_store_create_get_update_and_append_event(tmp_path) -> None:
             "message": "Job created",
         }
     )
+
+def test_job_create_accepts_valid_payload() -> None:
+    job = JobCreate(
+        job_type="refund_request",
+        sender_id="user_001",
+        payload={"order_id": "ORD-001", "reason": "damaged item"},
+        idempotency_key="idem-001",
+        correlation_id="corr-001",
+    )
+
+    assert job.job_type == "refund_request"
+    assert job.payload["order_id"] == "ORD-001"
+
+
+def test_job_create_rejects_unknown_job_type() -> None:
+    with pytest.raises(ValidationError):
+        JobCreate(
+            job_type="unknown_job",
+            sender_id="user_001",
+            payload={},
+            idempotency_key="idem-001",
+            correlation_id="corr-001",
+        )
+
+
+def test_callback_rejects_non_terminal_status() -> None:
+    with pytest.raises(ValidationError):
+        CallbackPayload(
+            job_id="JOB-001",
+            status="RUNNING",
+            result=None,
+            error=None,
+        )
+
+
+def test_openapi_contains_gateway_models() -> None:
+    response = client.get("/openapi.json")
+
+    assert response.status_code == 200
+    schemas = response.json()["components"]["schemas"]
+
+    assert "JobCreate" in schemas
+    assert "JobAccepted" in schemas
+    assert "JobRecord" in schemas
+    assert "CallbackPayload" in schemas
+    assert "CallbackAck" in schemas
