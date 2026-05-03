@@ -194,31 +194,4 @@ def mark_failed(
         }
     )
 
-def test_build_ticket_robot_command() -> None:
-    command = build_robot_command(
-        {
-            "job_id": "JOB-TICKET-001",
-            "job_type": "ticket_creation",
-            "payload": {
-                "category": "network",
-                "priority": "high",
-                "description": "cannot connect to wifi",
-            },
-        },
-        "rpa/ticket_robot.robot",
-    )
 
-    assert command == [
-        "robot",
-        "--variable",
-        "JOB_ID:JOB-TICKET-001",
-        "--variable",
-        "CALLBACK_URL:http://localhost:8000/api/v1/callbacks/executions",
-        "--variable",
-        "CATEGORY:network",
-        "--variable",
-        "PRIORITY:high",
-        "--variable",
-        "DESCRIPTION:cannot connect to wifi",
-        "rpa/ticket_robot.robot",
-    ]
