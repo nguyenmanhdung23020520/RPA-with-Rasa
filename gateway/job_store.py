@@ -52,6 +52,22 @@ class JobStore:
         record["error"] = json.loads(record["error"]) if record["error"] else None
         return record
 
+    def get_job_by_idempotency_key(self, idempotency_key: str) -> dict[str, Any] | None:
+        with get_connection(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT * FROM jobs WHERE idempotency_key = ?",
+                (idempotency_key,),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        record = dict(row)
+        record["payload"] = json.loads(record["payload"])
+        record["result"] = json.loads(record["result"]) if record["result"] else None
+        record["error"] = json.loads(record["error"]) if record["error"] else None
+        return record
+
     def update_job_status(
         self,
         job_id: str,
@@ -105,3 +121,12 @@ class JobStore:
                 ),
             )
             conn.commit()
+
+    def count_events_for_job(self, job_id: str) -> int:
+        with get_connection(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) AS count FROM workflow_events WHERE job_id = ?",
+                (job_id,),
+            ).fetchone()
+
+        return int(row["count"])

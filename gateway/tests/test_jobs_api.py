@@ -198,3 +198,97 @@ def test_get_job_endpoint_returns_404_for_missing_job(tmp_path) -> None:
         assert response.json()["detail"] == "Job JOB-MISSING not found"
     finally:
         app.dependency_overrides.clear()
+
+def test_create_job_is_idempotent_for_duplicate_key(tmp_path) -> None:
+    db_path = tmp_path / "workflow.db"
+
+    def override_store() -> JobStore:
+        return JobStore(db_path)
+
+    app.dependency_overrides[get_store] = override_store
+
+    try:
+        payload = {
+            "job_type": "refund_request",
+            "sender_id": "user_001",
+            "payload": {
+                "order_id": "ORD-001",
+                "reason": "damaged item",
+            },
+            "idempotency_key": "idem-duplicate-001",
+            "correlation_id": "corr-api-001",
+        }
+
+        first_response = client.post("/api/v1/jobs", json=payload)
+        second_response = client.post("/api/v1/jobs", json=payload)
+
+        assert first_response.status_code == 202
+        assert second_response.status_code == 202
+
+        first_body = first_response.json()
+        second_body = second_response.json()
+
+        assert second_body["job_id"] == first_body["job_id"]
+        assert second_body["status"] == "QUEUED"
+        assert second_body["message"] == "Job already accepted"
+
+        store = JobStore(db_path)
+        assert store.count_events_for_job(first_body["job_id"]) == 1
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_execution_callback_updates_job_to_terminal_status(tmp_path) -> None:
+    db_path = tmp_path / "workflow.db"
+
+    def override_store() -> JobStore:
+        return JobStore(db_path)
+
+    app.dependency_overrides[get_store] = override_store
+
+    try:
+        create_response = client.post(
+            "/api/v1/jobs",
+            json={
+                "job_type": "refund_request",
+                "sender_id": "user_001",
+                "payload": {
+                    "order_id": "ORD-001",
+                    "reason": "damaged item",
+                },
+                "idempotency_key": "idem-callback-001",
+                "correlation_id": "corr-callback-001",
+            },
+        )
+
+        assert create_response.status_code == 202
+        job_id = create_response.json()["job_id"]
+
+        callback_response = client.post(
+            "/api/v1/callbacks/executions",
+            json={
+                "job_id": job_id,
+                "status": "SUCCEEDED",
+                "result": {"message": "Refund processed"},
+                "error": None,
+            },
+        )
+
+        assert callback_response.status_code == 200
+        assert callback_response.json() == {
+            "job_id": job_id,
+            "acknowledged": True,
+            "message": "Callback accepted",
+        }
+
+        get_response = client.get(f"/api/v1/jobs/{job_id}")
+        stored = get_response.json()
+
+        assert stored["status"] == "SUCCEEDED"
+        assert stored["completed_at"] is not None
+        assert stored["result"]["message"] == "Refund processed"
+
+        store = JobStore(db_path)
+        assert store.count_events_for_job(job_id) == 2
+    finally:
+        app.dependency_overrides.clear()

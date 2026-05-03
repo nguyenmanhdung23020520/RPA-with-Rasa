@@ -60,6 +60,13 @@ async def create_job(
     background_tasks: BackgroundTasks,
     store: JobStore = Depends(get_store),
 ) -> JobAccepted:
+    existing_job = store.get_job_by_idempotency_key(job.idempotency_key)
+    if existing_job is not None:
+        return JobAccepted(
+            job_id=existing_job["job_id"],
+            status=JobStatus(existing_job["status"]),
+            message="Job already accepted",
+        )
     now = utc_now()
     job_id = new_job_id()
 
@@ -118,7 +125,41 @@ async def execution_callback(
     cb: CallbackPayload,
     store: JobStore = Depends(get_store),
 ) -> CallbackAck:
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Execution callbacks will be implemented on Day 6",
+    job = store.get_job(cb.job_id)
+
+    if job is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Job {cb.job_id} not found",
+        )
+
+    now = utc_now()
+
+    store.update_job_status(
+        cb.job_id,
+        cb.status.value,
+        updated_at=now,
+        completed_at=now,
+        result=cb.result,
+        error=cb.error,
     )
+
+    store.append_event(
+        {
+            "event_id": new_event_id(),
+            "job_id": cb.job_id,
+            "step_name": "execution_callback",
+            "actor": "rpa",
+            "status": cb.status.value,
+            "started_at": now,
+            "ended_at": now,
+            "message": "Execution callback accepted",
+        }
+    )
+
+    return CallbackAck(
+        job_id=cb.job_id,
+        acknowledged=True,
+        message="Callback accepted",
+    )
+
