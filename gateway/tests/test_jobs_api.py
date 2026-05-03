@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from gateway.database import init_db
 from gateway.job_store import JobStore
-from gateway.main import app
+from gateway.main import app, get_store
 
 client = TestClient(app)
 
@@ -142,3 +142,59 @@ def test_openapi_contains_gateway_models() -> None:
     assert "JobRecord" in schemas
     assert "CallbackPayload" in schemas
     assert "CallbackAck" in schemas
+
+def test_create_job_endpoint_returns_202_and_persists_job(tmp_path) -> None:
+    db_path = tmp_path / "workflow.db"
+
+    def override_store() -> JobStore:
+        return JobStore(db_path)
+
+    app.dependency_overrides[get_store] = override_store
+
+    try:
+        response = client.post(
+            "/api/v1/jobs",
+            json={
+                "job_type": "refund_request",
+                "sender_id": "user_001",
+                "payload": {
+                    "order_id": "ORD-001",
+                    "reason": "damaged item",
+                },
+                "idempotency_key": "idem-api-001",
+                "correlation_id": "corr-api-001",
+            },
+        )
+
+        assert response.status_code == 202
+        body = response.json()
+        assert body["status"] == "QUEUED"
+        assert body["message"] == "Job accepted"
+
+        get_response = client.get(f"/api/v1/jobs/{body['job_id']}")
+        assert get_response.status_code == 200
+
+        stored = get_response.json()
+        assert stored["job_id"] == body["job_id"]
+        assert stored["job_type"] == "refund_request"
+        assert stored["payload"]["order_id"] == "ORD-001"
+        assert stored["status"] == "QUEUED"
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_get_job_endpoint_returns_404_for_missing_job(tmp_path) -> None:
+    db_path = tmp_path / "workflow.db"
+
+    def override_store() -> JobStore:
+        return JobStore(db_path)
+
+    app.dependency_overrides[get_store] = override_store
+
+    try:
+        response = client.get("/api/v1/jobs/JOB-MISSING")
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Job JOB-MISSING not found"
+    finally:
+        app.dependency_overrides.clear()
