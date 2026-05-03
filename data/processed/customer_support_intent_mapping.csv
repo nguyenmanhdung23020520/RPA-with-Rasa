@@ -1,0 +1,4 @@
+original_category,rasa_intent
+Refund request,refund_request
+Billing inquiry,refund_request
+Technical issue,ticket_creation

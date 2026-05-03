@@ -1,0 +1,29 @@
+Rasa NLU Generation Summary
+===========================
+
+Generated file:
+- chatbot/data/nlu.yml
+
+Important note:
+- Business Process Event Log .xes files were not used for Rasa NLU.
+- XES files are reserved for workflow/KPI dashboard work later.
+
+Customer Support dataset:
+- path: data/raw/customer_support_tickets.csv
+- mapping: data/processed/customer_support_intent_mapping.csv
+- shape: (8469, 17)
+- detected text column: Ticket Description
+- detected category column: Ticket Type
+- mapped categories: {'Refund request': 'refund_request', 'Billing inquiry': 'refund_request', 'Technical issue': 'ticket_creation'}
+
+BI Chatbot dataset:
+- path: data/raw/bi_chatbot_interactions.csv
+- mapping: data/processed/bi_chatbot_intent_mapping.csv
+- shape: (3200, 12)
+- detected query column: user_query
+- use all selected queries: True
+
+Example counts:
+- refund_request: 65 total (15 manual, 50 dataset)
+- ticket_creation: 65 total (15 manual, 50 dataset)
+- kpi_report_request: 23 total (18 manual, 5 dataset)

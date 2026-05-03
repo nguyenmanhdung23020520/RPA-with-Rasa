@@ -1,0 +1,14 @@
+source_category,rasa_intent,notes
+Finance,kpi_report_request,Finance analytics query category
+Revenue,kpi_report_request,Revenue metric/report query category
+Sales,kpi_report_request,Sales performance query category
+Customer,kpi_report_request,Customer analytics query category
+Marketing,kpi_report_request,Marketing performance query category
+Churn Rate,kpi_report_request,Customer KPI metric
+ROI,kpi_report_request,Marketing/business KPI metric
+Profit Margin,kpi_report_request,Financial KPI metric
+Conversion Rate,kpi_report_request,Marketing/sales KPI metric
+Predictive,kpi_report_request,Predictive analytics request
+Trend Analysis,kpi_report_request,Trend report request
+Descriptive,kpi_report_request,Descriptive report request
+ALL_SELECTED_QUERIES,kpi_report_request,Use selected BI user_query rows as KPI intent examples

@@ -22,6 +22,12 @@ chatbot/results/
 chatbot/.rasa/
 *.tar.gz
 
+# Raw datasets downloaded locally
+data/raw/*.csv
+data/raw/*/
+data/raw/**/*.xes
+!data/raw/README_DATASETS.md
+
 # Logs
 *.log
 logs/
