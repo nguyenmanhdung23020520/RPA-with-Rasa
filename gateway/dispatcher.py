@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from gateway.job_store import JobStore
 from gateway.models import JobStatus
+from gateway.database import DB_PATH
 
 ROBOT_BY_JOB_TYPE = {
     "refund_request": "rpa/refund_robot.robot",
@@ -148,6 +149,16 @@ def build_robot_command(job: dict, robot_path: str) -> list[str]:
                 f"PRIORITY:{payload.get('priority', '')}",
                 "--variable",
                 f"DESCRIPTION:{payload.get('description', '')}",
+            ]
+        )
+        
+    if job["job_type"] == "kpi_report_request":
+        command.extend(
+            [
+                "--variable",
+                f"DATE_RANGE:{payload.get('date_range', '')}",
+                "--variable",
+                f"WORKFLOW_DB_PATH:{DB_PATH}",
             ]
         )
 

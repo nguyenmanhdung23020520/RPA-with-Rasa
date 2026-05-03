@@ -417,3 +417,39 @@ def test_create_kpi_job_accepts_required_payload_fields(tmp_path) -> None:
         assert response.json()["status"] == "QUEUED"
     finally:
         app.dependency_overrides.clear()
+
+def test_build_kpi_robot_command() -> None:
+    command = build_robot_command(
+        {
+            "job_id": "JOB-KPI-001",
+            "job_type": "kpi_report_request",
+            "payload": {
+                "date_range": "last_7_days",
+            },
+        },
+        "rpa/kpi_robot.robot",
+    )
+
+    assert command == [
+        "robot",
+        "--variable",
+        "JOB_ID:JOB-KPI-001",
+        "--variable",
+        "CALLBACK_URL:http://localhost:8000/api/v1/callbacks/executions",
+        "--variable",
+        "DATE_RANGE:last_7_days",
+        "--variable",
+        "WORKFLOW_DB_PATH:data\\processed\\workflow.db",
+        "rpa/kpi_robot.robot",
+    ] or command == [
+        "robot",
+        "--variable",
+        "JOB_ID:JOB-KPI-001",
+        "--variable",
+        "CALLBACK_URL:http://localhost:8000/api/v1/callbacks/executions",
+        "--variable",
+        "DATE_RANGE:last_7_days",
+        "--variable",
+        "WORKFLOW_DB_PATH:data/processed/workflow.db",
+        "rpa/kpi_robot.robot",
+    ]
