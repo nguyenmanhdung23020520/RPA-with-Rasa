@@ -328,3 +328,91 @@ def test_build_refund_robot_command() -> None:
         "REASON:damaged item",
         "rpa/refund_robot.robot",
     ]
+
+def test_create_refund_job_rejects_missing_reason(tmp_path) -> None:
+    db_path = tmp_path / "workflow.db"
+
+    def override_store() -> JobStore:
+        return JobStore(db_path)
+
+    app.dependency_overrides[get_store] = override_store
+
+    try:
+        response = client.post(
+            "/api/v1/jobs",
+            json={
+                "job_type": "refund_request",
+                "sender_id": "user_001",
+                "payload": {
+                    "order_id": "ORD-001",
+                },
+                "idempotency_key": "idem-missing-reason",
+                "correlation_id": "corr-missing-reason",
+            },
+        )
+
+        assert response.status_code == 422
+        detail = response.json()["detail"]
+        assert detail["message"] == "Payload is missing required fields"
+        assert detail["job_type"] == "refund_request"
+        assert detail["missing_fields"] == ["reason"]
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_create_ticket_job_accepts_required_payload_fields(tmp_path) -> None:
+    db_path = tmp_path / "workflow.db"
+
+    def override_store() -> JobStore:
+        return JobStore(db_path)
+
+    app.dependency_overrides[get_store] = override_store
+
+    try:
+        response = client.post(
+            "/api/v1/jobs",
+            json={
+                "job_type": "ticket_creation",
+                "sender_id": "user_001",
+                "payload": {
+                    "category": "network",
+                    "priority": "high",
+                    "description": "cannot connect to wifi",
+                },
+                "idempotency_key": "idem-ticket-day8",
+                "correlation_id": "corr-ticket-day8",
+            },
+        )
+
+        assert response.status_code == 202
+        assert response.json()["status"] == "QUEUED"
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_create_kpi_job_accepts_required_payload_fields(tmp_path) -> None:
+    db_path = tmp_path / "workflow.db"
+
+    def override_store() -> JobStore:
+        return JobStore(db_path)
+
+    app.dependency_overrides[get_store] = override_store
+
+    try:
+        response = client.post(
+            "/api/v1/jobs",
+            json={
+                "job_type": "kpi_report_request",
+                "sender_id": "user_001",
+                "payload": {
+                    "date_range": "last_7_days",
+                },
+                "idempotency_key": "idem-kpi-day8",
+                "correlation_id": "corr-kpi-day8",
+            },
+        )
+
+        assert response.status_code == 202
+        assert response.json()["status"] == "QUEUED"
+    finally:
+        app.dependency_overrides.clear()
