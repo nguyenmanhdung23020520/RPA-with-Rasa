@@ -1,0 +1,3 @@
+ticket_id,category,priority,description,status
+TKT-101,network,high,Mất kết nối wifi tầng 3,OPEN
+TKT-102,software,medium,Lỗi cài đặt Docker,OPEN
