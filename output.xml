@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.4.2 (Python 3.9.25 on linux)" generated="2026-05-04T18:55:16.489206" rpa="false" schemaversion="5">
+<suite id="s1" name="Refund Robot" source="/home/myng/ai-agent-bpa/RPA-with-Rasa/rpa/refund_robot.robot">
+<test id="s1-t1" name="Process Refund Request Standalone" line="18">
+<kw name="Log To Console" owner="BuiltIn">
+<arg>\n[RPA] Checking Refund for Order: ${ORDER_ID}</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.603054" elapsed="0.000379"/>
+</kw>
+<kw name="Connect To Workflow DB" owner="resources">
+<kw name="Connect To Database Using Custom Params" owner="DatabaseLibrary">
+<msg time="2026-05-04T18:55:16.604038" level="WARN">Keyword 'DatabaseLibrary.Connect To Database Using Custom Params' is deprecated. Use new `Connect To Database` keyword with custom parameters instead.
+The deprecated keyword will be removed in future versions.</msg>
+<msg time="2026-05-04T18:55:16.618058" level="INFO">Executing : Connect To Database Using Custom Params : sqlite3.connect(db_api_2.connect(database='data/mock/workflow.db'))</msg>
+<arg>sqlite3</arg>
+<arg>database='data/mock/workflow.db'</arg>
+<doc>*DEPRECATED* Use new `Connect To Database` keyword with custom parameters instead.
+The deprecated keyword will be removed in future versions.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.604017" elapsed="0.014338"/>
+</kw>
+<doc>Kết nối tới SQLite database của hệ thống.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.603733" elapsed="0.014732"/>
+</kw>
+<kw name="Execute Sql String" owner="DatabaseLibrary">
+<msg time="2026-05-04T18:55:16.618909" level="INFO" html="true">Executing sql:&lt;br&gt;&lt;code style="font-weight: bold;"&gt;INSERT OR REPLACE INTO job_executions (job_id, robot_name, order_id, status, start_time) VALUES ('JOB-DAY-6-TEST-FAIL', 'refund_robot', 'ORD-999', 'RUNNING', CURRENT_TIMESTAMP);&lt;/code&gt;</msg>
+<msg time="2026-05-04T18:55:16.619249" level="INFO">Commit the transaction</msg>
+<arg>INSERT OR REPLACE INTO job_executions (job_id, robot_name, order_id, status, start_time) VALUES ('${JOB_ID}', 'refund_robot', '${ORDER_ID}', 'RUNNING', CURRENT_TIMESTAMP);</arg>
+<doc>Executes the ``sql_string`` - as a single SQL command (default) or as separate statements.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.618657" elapsed="0.027732"/>
+</kw>
+<kw name="Disconnect From Database" owner="DatabaseLibrary">
+<doc>Disconnects from the database.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.646848" elapsed="0.000227"/>
+</kw>
+<kw name="Get File" owner="OperatingSystem">
+<msg time="2026-05-04T18:55:16.647384" level="INFO" html="true">Getting file '&lt;a href="file:///home/myng/ai-agent-bpa/RPA-with-Rasa/data/mock/orders.csv"&gt;/home/myng/ai-agent-bpa/RPA-with-Rasa/data/mock/orders.csv&lt;/a&gt;'.</msg>
+<msg time="2026-05-04T18:55:16.647533" level="INFO">${content} = order_id,purchase_date,amount,status
+ORD-001,2026-05-01,500000,DELIVERED
+ORD-002,2026-01-10,150000,DELIVERED
+ORD-003,2026-05-03,300000,PROCESSING
+</msg>
+<var>${content}</var>
+<arg>${ORDERS_FILE}</arg>
+<doc>Returns the contents of a specified file.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.647188" elapsed="0.000365"/>
+</kw>
+<kw name="Split To Lines" owner="String">
+<msg time="2026-05-04T18:55:16.647773" level="INFO">4 lines returned.</msg>
+<msg time="2026-05-04T18:55:16.647840" level="INFO">@{lines} = [ order_id,purchase_date,amount,status | ORD-001,2026-05-01,500000,DELIVERED | ORD-002,2026-01-10,150000,DELIVERED | ORD-003,2026-05-03,300000,PROCESSING ]</msg>
+<var>@{lines}</var>
+<arg>${content}</arg>
+<doc>Splits the given string to lines.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.647655" elapsed="0.000202"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-05-04T18:55:16.648225" level="INFO">${found} = False</msg>
+<var>${found}</var>
+<arg>${False}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.647950" elapsed="0.000293"/>
+</kw>
+<for flavor="IN">
+<iter>
+<kw name="Split String" owner="String">
+<msg time="2026-05-04T18:55:16.648861" level="INFO">@{columns} = [ order_id | purchase_date | amount | status ]</msg>
+<var>@{columns}</var>
+<arg>${line}</arg>
+<arg>separator=,</arg>
+<doc>Splits the ``string`` using ``separator`` as a delimiter string.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.648681" elapsed="0.000199"/>
+</kw>
+<if>
+<branch type="IF" condition="'${columns[0]}' == '${ORDER_ID}'">
+<kw name="Set Variable" owner="BuiltIn">
+<var>${found}</var>
+<arg>${True}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.649407" elapsed="0.000015"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<var>${status}</var>
+<arg>${columns[3]}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.649498" elapsed="0.000014"/>
+</kw>
+<if>
+<branch type="IF" condition="'${status}' == 'DELIVERED'">
+<kw name="Log To Console" owner="BuiltIn">
+<arg>[OK] Order ${ORDER_ID} is eligible for refund.</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.649622" elapsed="0.000013"/>
+</kw>
+<kw name="Append To File" owner="OperatingSystem">
+<arg>${REFUNDS_FILE}</arg>
+<arg>${ORDER_ID},${REASON},PROCESSED\n</arg>
+<doc>Appends the given content to the specified file.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.649700" elapsed="0.000012"/>
+</kw>
+<kw name="Send Job Callback And Update DB" owner="resources">
+<arg>${JOB_ID}</arg>
+<arg>SUCCEEDED</arg>
+<arg>Refund processed successfully</arg>
+<arg>${CALLBACK_URL}</arg>
+<doc>Vừa gửi callback cho Gateway, vừa cập nhật kết thúc Job vào DB cho Dashboard.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.649898" elapsed="0.000020"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.649555" elapsed="0.000390"/>
+</branch>
+<branch type="ELSE">
+<kw name="Log To Console" owner="BuiltIn">
+<arg>[FAILED] Order status is ${status}, not eligible.</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.650026" elapsed="0.000013"/>
+</kw>
+<kw name="Send Job Callback And Update DB" owner="resources">
+<arg>${JOB_ID}</arg>
+<arg>FAILED</arg>
+<arg>Order status not DELIVERED</arg>
+<arg>${CALLBACK_URL}</arg>
+<doc>Vừa gửi callback cho Gateway, vừa cập nhật kết thúc Job vào DB cho Dashboard.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.650142" elapsed="0.000015"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.649965" elapsed="0.000216"/>
+</branch>
+<status status="NOT RUN" start="2026-05-04T18:55:16.649544" elapsed="0.000650"/>
+</if>
+<kw name="Exit For Loop" owner="BuiltIn">
+<doc>Stops executing the enclosing FOR loop.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.650254" elapsed="0.000012"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.648951" elapsed="0.001332"/>
+</branch>
+<status status="PASS" start="2026-05-04T18:55:16.648931" elapsed="0.001366"/>
+</if>
+<var name="${line}">order_id,purchase_date,amount,status</var>
+<status status="PASS" start="2026-05-04T18:55:16.648607" elapsed="0.001703"/>
+</iter>
+<iter>
+<kw name="Split String" owner="String">
+<msg time="2026-05-04T18:55:16.650735" level="INFO">@{columns} = [ ORD-001 | 2026-05-01 | 500000 | DELIVERED ]</msg>
+<var>@{columns}</var>
+<arg>${line}</arg>
+<arg>separator=,</arg>
+<doc>Splits the ``string`` using ``separator`` as a delimiter string.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.650550" elapsed="0.000204"/>
+</kw>
+<if>
+<branch type="IF" condition="'${columns[0]}' == '${ORDER_ID}'">
+<kw name="Set Variable" owner="BuiltIn">
+<var>${found}</var>
+<arg>${True}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651172" elapsed="0.000015"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<var>${status}</var>
+<arg>${columns[3]}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651253" elapsed="0.000012"/>
+</kw>
+<if>
+<branch type="IF" condition="'${status}' == 'DELIVERED'">
+<kw name="Log To Console" owner="BuiltIn">
+<arg>[OK] Order ${ORDER_ID} is eligible for refund.</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651445" elapsed="0.000012"/>
+</kw>
+<kw name="Append To File" owner="OperatingSystem">
+<arg>${REFUNDS_FILE}</arg>
+<arg>${ORDER_ID},${REASON},PROCESSED\n</arg>
+<doc>Appends the given content to the specified file.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651526" elapsed="0.000013"/>
+</kw>
+<kw name="Send Job Callback And Update DB" owner="resources">
+<arg>${JOB_ID}</arg>
+<arg>SUCCEEDED</arg>
+<arg>Refund processed successfully</arg>
+<arg>${CALLBACK_URL}</arg>
+<doc>Vừa gửi callback cho Gateway, vừa cập nhật kết thúc Job vào DB cho Dashboard.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651753" elapsed="0.000016"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651381" elapsed="0.000413"/>
+</branch>
+<branch type="ELSE">
+<kw name="Log To Console" owner="BuiltIn">
+<arg>[FAILED] Order status is ${status}, not eligible.</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651871" elapsed="0.000012"/>
+</kw>
+<kw name="Send Job Callback And Update DB" owner="resources">
+<arg>${JOB_ID}</arg>
+<arg>FAILED</arg>
+<arg>Order status not DELIVERED</arg>
+<arg>${CALLBACK_URL}</arg>
+<doc>Vừa gửi callback cho Gateway, vừa cập nhật kết thúc Job vào DB cho Dashboard.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651978" elapsed="0.000020"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651810" elapsed="0.000223"/>
+</branch>
+<status status="NOT RUN" start="2026-05-04T18:55:16.651369" elapsed="0.000676"/>
+</if>
+<kw name="Exit For Loop" owner="BuiltIn">
+<doc>Stops executing the enclosing FOR loop.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.652114" elapsed="0.000013"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.650804" elapsed="0.001341"/>
+</branch>
+<status status="PASS" start="2026-05-04T18:55:16.650791" elapsed="0.001366"/>
+</if>
+<var name="${line}">ORD-001,2026-05-01,500000,DELIVERED</var>
+<status status="PASS" start="2026-05-04T18:55:16.650481" elapsed="0.001689"/>
+</iter>
+<iter>
+<kw name="Split String" owner="String">
+<msg time="2026-05-04T18:55:16.652601" level="INFO">@{columns} = [ ORD-002 | 2026-01-10 | 150000 | DELIVERED ]</msg>
+<var>@{columns}</var>
+<arg>${line}</arg>
+<arg>separator=,</arg>
+<doc>Splits the ``string`` using ``separator`` as a delimiter string.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.652404" elapsed="0.000217"/>
+</kw>
+<if>
+<branch type="IF" condition="'${columns[0]}' == '${ORDER_ID}'">
+<kw name="Set Variable" owner="BuiltIn">
+<var>${found}</var>
+<arg>${True}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653013" elapsed="0.000013"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<var>${status}</var>
+<arg>${columns[3]}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653091" elapsed="0.000012"/>
+</kw>
+<if>
+<branch type="IF" condition="'${status}' == 'DELIVERED'">
+<kw name="Log To Console" owner="BuiltIn">
+<arg>[OK] Order ${ORDER_ID} is eligible for refund.</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653201" elapsed="0.000011"/>
+</kw>
+<kw name="Append To File" owner="OperatingSystem">
+<arg>${REFUNDS_FILE}</arg>
+<arg>${ORDER_ID},${REASON},PROCESSED\n</arg>
+<doc>Appends the given content to the specified file.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653269" elapsed="0.000012"/>
+</kw>
+<kw name="Send Job Callback And Update DB" owner="resources">
+<arg>${JOB_ID}</arg>
+<arg>SUCCEEDED</arg>
+<arg>Refund processed successfully</arg>
+<arg>${CALLBACK_URL}</arg>
+<doc>Vừa gửi callback cho Gateway, vừa cập nhật kết thúc Job vào DB cho Dashboard.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653382" elapsed="0.000016"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653144" elapsed="0.000280"/>
+</branch>
+<branch type="ELSE">
+<kw name="Log To Console" owner="BuiltIn">
+<arg>[FAILED] Order status is ${status}, not eligible.</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653504" elapsed="0.000013"/>
+</kw>
+<kw name="Send Job Callback And Update DB" owner="resources">
+<arg>${JOB_ID}</arg>
+<arg>FAILED</arg>
+<arg>Order status not DELIVERED</arg>
+<arg>${CALLBACK_URL}</arg>
+<doc>Vừa gửi callback cho Gateway, vừa cập nhật kết thúc Job vào DB cho Dashboard.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653612" elapsed="0.000014"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653438" elapsed="0.000212"/>
+</branch>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653133" elapsed="0.000530"/>
+</if>
+<kw name="Exit For Loop" owner="BuiltIn">
+<doc>Stops executing the enclosing FOR loop.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.653720" elapsed="0.000013"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.652668" elapsed="0.001081"/>
+</branch>
+<status status="PASS" start="2026-05-04T18:55:16.652656" elapsed="0.001106"/>
+</if>
+<var name="${line}">ORD-002,2026-01-10,150000,DELIVERED</var>
+<status status="PASS" start="2026-05-04T18:55:16.652346" elapsed="0.001428"/>
+</iter>
+<iter>
+<kw name="Split String" owner="String">
+<msg time="2026-05-04T18:55:16.654102" level="INFO">@{columns} = [ ORD-003 | 2026-05-03 | 300000 | PROCESSING ]</msg>
+<var>@{columns}</var>
+<arg>${line}</arg>
+<arg>separator=,</arg>
+<doc>Splits the ``string`` using ``separator`` as a delimiter string.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.653946" elapsed="0.000175"/>
+</kw>
+<if>
+<branch type="IF" condition="'${columns[0]}' == '${ORDER_ID}'">
+<kw name="Set Variable" owner="BuiltIn">
+<var>${found}</var>
+<arg>${True}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654504" elapsed="0.000014"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<var>${status}</var>
+<arg>${columns[3]}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654584" elapsed="0.000012"/>
+</kw>
+<if>
+<branch type="IF" condition="'${status}' == 'DELIVERED'">
+<kw name="Log To Console" owner="BuiltIn">
+<arg>[OK] Order ${ORDER_ID} is eligible for refund.</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654697" elapsed="0.000012"/>
+</kw>
+<kw name="Append To File" owner="OperatingSystem">
+<arg>${REFUNDS_FILE}</arg>
+<arg>${ORDER_ID},${REASON},PROCESSED\n</arg>
+<doc>Appends the given content to the specified file.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654765" elapsed="0.000012"/>
+</kw>
+<kw name="Send Job Callback And Update DB" owner="resources">
+<arg>${JOB_ID}</arg>
+<arg>SUCCEEDED</arg>
+<arg>Refund processed successfully</arg>
+<arg>${CALLBACK_URL}</arg>
+<doc>Vừa gửi callback cho Gateway, vừa cập nhật kết thúc Job vào DB cho Dashboard.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654875" elapsed="0.000015"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654637" elapsed="0.000278"/>
+</branch>
+<branch type="ELSE">
+<kw name="Log To Console" owner="BuiltIn">
+<arg>[FAILED] Order status is ${status}, not eligible.</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654989" elapsed="0.000012"/>
+</kw>
+<kw name="Send Job Callback And Update DB" owner="resources">
+<arg>${JOB_ID}</arg>
+<arg>FAILED</arg>
+<arg>Order status not DELIVERED</arg>
+<arg>${CALLBACK_URL}</arg>
+<doc>Vừa gửi callback cho Gateway, vừa cập nhật kết thúc Job vào DB cho Dashboard.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.655094" elapsed="0.000014"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654928" elapsed="0.000234"/>
+</branch>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654627" elapsed="0.000548"/>
+</if>
+<kw name="Exit For Loop" owner="BuiltIn">
+<doc>Stops executing the enclosing FOR loop.</doc>
+<status status="NOT RUN" start="2026-05-04T18:55:16.655234" elapsed="0.000013"/>
+</kw>
+<status status="NOT RUN" start="2026-05-04T18:55:16.654167" elapsed="0.001097"/>
+</branch>
+<status status="PASS" start="2026-05-04T18:55:16.654156" elapsed="0.001121"/>
+</if>
+<var name="${line}">ORD-003,2026-05-03,300000,PROCESSING</var>
+<status status="PASS" start="2026-05-04T18:55:16.653892" elapsed="0.001398"/>
+</iter>
+<var>${line}</var>
+<value>@{lines}</value>
+<status status="PASS" start="2026-05-04T18:55:16.648314" elapsed="0.006993"/>
+</for>
+<if>
+<branch type="IF" condition="not ${found}">
+<kw name="Send Job Callback And Update DB" owner="resources">
+<kw name="Set Variable If" owner="BuiltIn">
+<msg time="2026-05-04T18:55:16.656168" level="INFO">${error} = Order ORD-999 not found</msg>
+<var>${error}</var>
+<arg>'${status}' == 'FAILED'</arg>
+<arg>${result}</arg>
+<arg>${EMPTY}</arg>
+<doc>Sets variable based on the given condition.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.655843" elapsed="0.000344"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-05-04T18:55:16.656672" level="INFO">${payload} = {'job_id': 'JOB-DAY-6-TEST-FAIL', 'status': 'FAILED', 'result': 'Order ORD-999 not found', 'error': 'Order ORD-999 not found'}</msg>
+<var>${payload}</var>
+<arg>job_id=${job_id}</arg>
+<arg>status=${status}</arg>
+<arg>result=${result}</arg>
+<arg>error=${error}</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.656269" elapsed="0.000422"/>
+</kw>
+<kw name="Run Keyword And Ignore Error" owner="BuiltIn">
+<kw name="POST" owner="RequestsLibrary">
+<msg time="2026-05-04T18:55:16.658649" level="FAIL">ConnectionError: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /api/v1/callbacks/executions (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [Errno 111] Connection refused"))</msg>
+<arg>${callback_url}</arg>
+<arg>json=${payload}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request.</doc>
+<status status="FAIL" start="2026-05-04T18:55:16.656967" elapsed="0.002683">ConnectionError: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /api/v1/callbacks/executions (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [Errno 111] Connection refused"))</status>
+</kw>
+<arg>POST</arg>
+<arg>${callback_url}</arg>
+<arg>json=${payload}</arg>
+<arg>expected_status=any</arg>
+<doc>Runs the given keyword with the given arguments and ignores possible error.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.656775" elapsed="0.002927"/>
+</kw>
+<kw name="Connect To Workflow DB" owner="resources">
+<kw name="Connect To Database Using Custom Params" owner="DatabaseLibrary">
+<msg time="2026-05-04T18:55:16.660007" level="WARN">Keyword 'DatabaseLibrary.Connect To Database Using Custom Params' is deprecated. Use new `Connect To Database` keyword with custom parameters instead.
+The deprecated keyword will be removed in future versions.</msg>
+<msg time="2026-05-04T18:55:16.660207" level="INFO">Executing : Connect To Database Using Custom Params : sqlite3.connect(db_api_2.connect(database='data/mock/workflow.db'))</msg>
+<arg>sqlite3</arg>
+<arg>database='data/mock/workflow.db'</arg>
+<doc>*DEPRECATED* Use new `Connect To Database` keyword with custom parameters instead.
+The deprecated keyword will be removed in future versions.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.659989" elapsed="0.000378"/>
+</kw>
+<doc>Kết nối tới SQLite database của hệ thống.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.659812" elapsed="0.000604"/>
+</kw>
+<kw name="Execute Sql String" owner="DatabaseLibrary">
+<msg time="2026-05-04T18:55:16.660657" level="INFO" html="true">Executing sql:&lt;br&gt;&lt;code style="font-weight: bold;"&gt;UPDATE job_executions SET status='FAILED', result_msg='Order ORD-999 not found', end_time=CURRENT_TIMESTAMP WHERE job_id='JOB-DAY-6-TEST-FAIL';&lt;/code&gt;</msg>
+<msg time="2026-05-04T18:55:16.660891" level="INFO">Commit the transaction</msg>
+<arg>UPDATE job_executions SET status='${status}', result_msg='${result}', end_time=CURRENT_TIMESTAMP WHERE job_id='${job_id}';</arg>
+<doc>Executes the ``sql_string`` - as a single SQL command (default) or as separate statements.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.660498" elapsed="0.003853"/>
+</kw>
+<kw name="Disconnect From Database" owner="DatabaseLibrary">
+<doc>Disconnects from the database.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.664549" elapsed="0.000199"/>
+</kw>
+<kw name="Log To Console" owner="BuiltIn">
+<arg>\n[INFO] Payload prepared for Gateway: ${payload}</arg>
+<doc>Logs the given message to the console.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.664875" elapsed="0.000542"/>
+</kw>
+<arg>${JOB_ID}</arg>
+<arg>FAILED</arg>
+<arg>Order ${ORDER_ID} not found</arg>
+<arg>${CALLBACK_URL}</arg>
+<doc>Vừa gửi callback cho Gateway, vừa cập nhật kết thúc Job vào DB cho Dashboard.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.655554" elapsed="0.009932"/>
+</kw>
+<status status="PASS" start="2026-05-04T18:55:16.655393" elapsed="0.010128"/>
+</branch>
+<status status="PASS" start="2026-05-04T18:55:16.655381" elapsed="0.010171"/>
+</if>
+<doc>Nhiệm vụ Ngày 5 &amp; 6: Đọc CSV, kiểm tra điều kiện và cập nhật Dashboard.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.601355" elapsed="0.064335"/>
+</test>
+<doc>Kịch bản kiểm tra Robot Framework cơ bản tích hợp Dashboard.</doc>
+<status status="PASS" start="2026-05-04T18:55:16.490503" elapsed="0.175524"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Refund Robot" id="s1" pass="1" fail="0" skip="0">Refund Robot</stat>
+</suite>
+</statistics>
+<errors>
+<msg time="2026-05-04T18:55:16.604038" level="WARN">Keyword 'DatabaseLibrary.Connect To Database Using Custom Params' is deprecated. Use new `Connect To Database` keyword with custom parameters instead.
+The deprecated keyword will be removed in future versions.</msg>
+<msg time="2026-05-04T18:55:16.660007" level="WARN">Keyword 'DatabaseLibrary.Connect To Database Using Custom Params' is deprecated. Use new `Connect To Database` keyword with custom parameters instead.
+The deprecated keyword will be removed in future versions.</msg>
+</errors>
+</robot>

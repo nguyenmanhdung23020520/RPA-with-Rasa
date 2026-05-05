@@ -1,0 +1,11 @@
+order_id,reason,status
+ORD-001,Hàng bị lỗi,PROCESSED
+ORD-001,Hàng bị lỗi,PROCESSED
+ORD-001,Hàng bị vỡ,PROCESSED
+ORD-001,Hàng bị lỗi,PROCESSED
+ORD-001,Hàng bị vỡ,PROCESSED
+ORD-001,Lỗi kỹ thuật,PROCESSED
+ORD-001,Lý do mặc định,PROCESSED
+ORD-001,Lý do mặc định,PROCESSED
+ORD-001,Lỗi kỹ thuật,PROCESSED
+ORD-001,Hàng bị vỡ,PROCESSED
